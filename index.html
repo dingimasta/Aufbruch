@@ -819,7 +819,7 @@ function buildGauges(){
 const fmt=d=>d>0?'+'+d:d<0?'−'+(-d):'±0';
 function renderGauges(){
  let up=0,dn=0;
- for(const v of VALS){const x=S.vals[v.k],d=Math.round(x-v.s),ch=S.prev?Math.round(x-S.prev[v.k]):0,c=ch>0?'good':ch<0?'bad':'';
+ for(const v of VALS){const x=S.vals[v.k],d=Math.round(x)-Math.round(v.s),ch=S.prev?Math.round(x)-Math.round(S.prev[v.k]):0,c=ch>0?'good':ch<0?'bad':'';
   if(ch>0)up++;if(ch<0)dn++;
   $$(`[data-k="${v.k}"]`).forEach(el=>{
    el.querySelectorAll('.nd').forEach(n=>{n.style.transformOrigin='50px 50px';n.style.transition='transform .9s cubic-bezier(.3,1.6,.5,1)';n.style.transform=`rotate(${(-135+x*2.7).toFixed(1)}deg)`});
@@ -828,7 +828,7 @@ function renderGauges(){
    const de=el.querySelector('.d');de.textContent=fmt(d);de.className='d '+(d>0?'up':d<0?'dn':'eq');
    const r=el.querySelector('.r');if(r)r.textContent=S.prev?`Letzte Runde: ${fmt(ch)}`:`Grenze: ${v.min} %`;
    el.dataset.c=c;if(Math.round(x)===42)el.dataset.x42='';else delete el.dataset.x42;el.title=`${lbl(v)}: ${Math.round(x)} % (Start ${v.s} %, Grenze ${v.min} %)`})}
- const sc=avg(S.vals),sd=Math.round(sc-startAvg);
+ const sc=avg(S.vals),sd=Math.round(sc)-Math.round(startAvg);
  const hl=S.hist.length,last=hl>1?Math.round(S.hist[hl-1])-Math.round(S.hist[hl-2]):null;
  $$('.screen').forEach(e=>e.dataset.c=last===null?'same':last>0?'good':last<0?'bad':'same');
  const rb=$('robot');if(rb)rb.dataset.m=last===null||last===0?'n':last>0?'h':'s';
