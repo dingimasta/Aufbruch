@@ -964,6 +964,7 @@ $('seal').onclick=()=>{
  let golden=false;if(!S.path&&PATH.every(i=>S.combos.includes(i))){S.path=S.round;golden=true;S.pending.push({due:S.round,v:Object.fromEntries(VALS.map(v=>[v.k,100])),from:'pfad'})}
  const now=S.pending.filter(p=>p.due<=S.round);S.pending=S.pending.filter(p=>p.due>S.round);
  for(const p of now)for(const [k,x] of Object.entries(p.v))S.vals[k]=clamp(S.vals[k]+x,0,100);if(S.demoGold){S.demoGold=false;golden=true;S.path=S.round;for(const v of VALS)S.vals[v.k]=100}
+ for(const p of now)if(p.set)for(const [k,x] of Object.entries(p.set))S.vals[k]=x;
  S.prev=before;S.hist=S.hist.concat(avg(S.vals));
  let fell=VALS.find(v=>S.vals[v.k]<v.min),towelSaved=false;let year=Math.min(2022+S.round*5+5,2127);
  if(fell&&S.towel&&!S.towelUsed){for(const v of VALS)if(S.vals[v.k]<v.min)S.vals[v.k]=v.min+1;S.towelUsed=true;towelSaved=true;fell=null;S.hist[S.hist.length-1]=avg(S.vals)}

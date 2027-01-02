@@ -964,6 +964,7 @@ $('seal').onclick=()=>{
  let golden=false;if(!S.path&&PATH.every(i=>S.combos.includes(i))){S.path=S.round;golden=true;S.pending.push({due:S.round,v:Object.fromEntries(VALS.map(v=>[v.k,100])),from:'pfad'})}
  const now=S.pending.filter(p=>p.due<=S.round);S.pending=S.pending.filter(p=>p.due>S.round);
  for(const p of now)for(const [k,x] of Object.entries(p.v))S.vals[k]=clamp(S.vals[k]+x,0,100);
+ for(const p of now)if(p.set)for(const [k,x] of Object.entries(p.set))S.vals[k]=x;
  S.prev=before;S.hist=S.hist.concat(avg(S.vals));
  let fell=VALS.find(v=>S.vals[v.k]<v.min),towelSaved=false;let year=Math.min(2022+S.round*5+5,2127);
  if(fell&&S.towel&&!S.towelUsed){for(const v of VALS)if(S.vals[v.k]<v.min)S.vals[v.k]=v.min+1;S.towelUsed=true;towelSaved=true;fell=null;S.hist[S.hist.length-1]=avg(S.vals)}
@@ -1128,7 +1129,7 @@ function start0(d){S=d&&d.vals&&d.hand?d:fresh();S.hist=(S.hist&&S.round>1)?S.hi
  GL=makeGlobe('#globeL',{C:320,glass:304,R:289,tx:0,ty:0,rot:[-12,-22],frameW:0,clamps:0,id:'l'});
  GL.layer=()=>S.layer;
  buildGauges();bindGlobe();renderAll();setView(S.view);if(!S.introDone)tpStart()}
-function start(d){start0({});if(!S.demoSet){S.demoSet=true;S.vals.zufrieden=23;S.pending.push({due:S.round,v:{zufrieden:-10}})}renderGauges();if(!S.over)warnCrt(0)}
+function start(d){start0({});if(!S.demoSet){S.demoSet=true;S.vals.zufrieden=30;S.pending.push({due:1,v:{},set:{zufrieden:22}},{due:2,v:{},set:{zufrieden:15}})}renderGauges();if(!S.over)warnCrt(0)}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
