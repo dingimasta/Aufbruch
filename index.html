@@ -79,6 +79,13 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 .g.broken .t,.big.broken .t{animation:brokenPulseT .8s ease-in-out infinite}
 .scene.alarm [data-c=gold] svg,.scene.alarm [data-c=gold] .t{animation:none}
 @media (prefers-reduced-motion:reduce){.g.broken svg,.big.broken svg,.g.broken .t,.big.broken .t{animation:none}}
+@keyframes warnBlink{0%,50%{filter:drop-shadow(0 0 8px #e0503faa) drop-shadow(0 6px 6px #000a)}55%,100%{filter:drop-shadow(0 6px 6px #000a)}}
+@keyframes warnBlinkT{0%,50%{box-shadow:0 0 0 2px #c8503c,0 0 8px #e0503f88}55%,100%{box-shadow:0 0 0 1px #c8503c55}}
+.g.warn:not(.broken) svg:not(.crack),.big.warn:not(.broken) svg:not(.crack){animation:warnBlink 1.6s steps(1,end) infinite}
+.g.warn:not(.broken) .t,.big.warn:not(.broken) .t{animation:warnBlinkT 1.6s steps(1,end) infinite}
+.lage.warnz{border-left:4px solid #a3302a;padding-left:10px;color:#6a1a12}
+.crtmsg.warn b{font-size:34px;color:#ff9a6a;text-shadow:0 0 10px #ff4a2a;animation:none}
+@media (prefers-reduced-motion:reduce){.g.warn svg,.big.warn svg,.g.warn .t,.big.warn .t{animation:none}}
 .g[data-c=good] svg{filter:drop-shadow(0 0 10px #4dff2e) drop-shadow(0 6px 6px #000a)}
 .g[data-c=bad] svg{filter:drop-shadow(0 0 10px #ff3a1a) drop-shadow(0 6px 6px #000a)}
 .g .t{display:inline-block;margin-top:-5px;background:linear-gradient(#2e2219,#18110c);border:1px solid #6b4e30;border-radius:4px;padding:1px 6px 2px;box-shadow:0 3px 5px #0009;line-height:1.1;white-space:nowrap;transition:background .4s,border-color .4s}
@@ -855,6 +862,12 @@ function buildGauges(){
  $('panels').innerHTML=VALS.map(v=>{const [x,y]=AP[v.k];return `<div class="big" data-k="${v.k}" style="left:${(x-55.0).toFixed(1)}px;top:${(y-55.0).toFixed(1)}px">${gaugeSVG(v)}<span class="t" style="top:${(LT[y]-y+55.0).toFixed(1)}px"><span class="l">${esc(lbl(v))}</span><span class="v"></span><span class="d"></span><span class="r"></span></span></div>`}).join('');
 }
 const fmt=d=>d>0?'+'+d:d<0?'−'+(-d):'±0';
+/* Warnung: weniger als 5 Punkte über der Grenze */
+const WARN=5;
+function warnV(v){if(S.over)return false;const r=Math.round(S.vals[v.k]);return r>=v.min&&r-v.min<WARN}
+function warnList(){return VALS.filter(warnV)}
+function warnText(br){const W=warnList();return W.map(v=>`${lbl(v)} nur noch ${Math.round(S.vals[v.k])-v.min} über der Grenze`).join(br)}
+function warnCrt(){const W=warnList();if(W.length)crtSay(`<div><b>WARNUNG</b><small>${W.map(v=>esc(lbl(v))+': noch '+(Math.round(S.vals[v.k])-v.min)).join('<br>')}</small></div>`,9000,'warn')}
 function renderGauges(){
  let up=0,dn=0;
  for(const v of VALS){const x=S.vals[v.k],d=Math.round(x)-Math.round(v.s),ch=S.prev?Math.round(x)-Math.round(S.prev[v.k]):0,c=Math.round(x)>=100?'gold':ch>0?'good':ch<0?'bad':'';
@@ -865,11 +878,11 @@ function renderGauges(){
    el.querySelector('.v').textContent=Math.round(x)+' %';
    const de=el.querySelector('.d');de.textContent=fmt(d);de.className='d '+(d>0?'up':d<0?'dn':'eq');
    const r=el.querySelector('.r');if(r)r.textContent=S.prev?`Letzte Runde: ${fmt(ch)}`:`Grenze: ${v.min} %`;
-   el.dataset.c=c;if(Math.round(x)===42)el.dataset.x42='';else delete el.dataset.x42;el.title=`${lbl(v)}: ${Math.round(x)} % (Start ${v.s} %, Grenze ${v.min} %)`})}
+   el.dataset.c=c;el.classList.toggle('warn',warnV(v));if(Math.round(x)===42)el.dataset.x42='';else delete el.dataset.x42;el.title=`${lbl(v)}: ${Math.round(x)} % (Start ${v.s} %, Grenze ${v.min} %)`})}
  const sc=avg(S.vals),sd=Math.round(sc)-Math.round(startAvg);
  const hl=S.hist.length,last=hl>1?Math.round(S.hist[hl-1])-Math.round(S.hist[hl-2]):null;
  $$('.screen').forEach(e=>e.dataset.c=last===null?'same':last>0?'good':last<0?'bad':'same');
- const rb=$('robot');if(rb)rb.dataset.m=last===null||last===0?'n':last>0?'h':'s';
+ const rb=$('robot');if(rb)rb.dataset.m=warnList().length?'s':last===null||last===0?'n':last>0?'h':'s';
  $$('.screen').forEach(e=>{if(Math.round(sc)===42)e.dataset.x42='';else delete e.dataset.x42});
  $$('.score').forEach(e=>e.textContent=Math.round(sc)+'%');$$('.scoreD').forEach(e=>e.textContent=fmt(sd));
  $$('.yr').forEach(e=>e.textContent=`JAHR ${2022+S.round*5} · RUNDE ${S.round}/20`);
@@ -977,13 +990,14 @@ function showNews(chosen,before,year,fired,golden,towelSaved){
  const lage=ch.slice(0,3).map(([v,d])=>SAY[v.k][d>0?0:1]).join(' ')||(S.over&&S.over.abd?'Hunger, Krieg und Not sind Geschichte. Zum ersten Mal regiert sich die Menschheit selbst.':'Noch zeigen die Erlasse keine spürbare Wirkung.');
  let end='';
  if(S.over&&S.over.k){const v=BY[S.over.k];end=`<p class="lage"><b>Eilmeldung:</b> ${esc(v.end)} Die Herrschaft von ${esc(S.name)} endet im Jahr ${year}.</p>`}
+ else if(!S.over&&warnList().length){const W=warnList();end=`<p class="lage warnz"><b>Warnung:</b> ${W.map(v=>`${esc(lbl(v))} liegt nur noch ${Math.round(S.vals[v.k])-v.min} ${Math.round(S.vals[v.k])-v.min===1?'Punkt':'Punkte'} über der Grenze von ${v.min} %`).join('; ')}. Handle, bevor es zu spät ist!</p>`}
  else if(S.over&&S.over.done){end=`<p class="lage"><b>Schlussbilanz:</b> Gleichgewicht ${Math.round(avg(S.vals))} % (${fmt(pctD()[1])} seit 2027).</p>`}
  $('news').innerHTML=`<div class="mast"><h2 id="ovh">Der Weltbote</h2><p><span>Ausgabe ${year}</span><span>Rückblick auf die Jahre ${year-5} bis ${year}</span><span>Preis: 1 Weltmünze</span></p></div>
  <div class="cols">${chosen.map(article).join('')}</div>${towelSaved?`<div class="fuegung"><b>Der Herrscher wusste, wo sein Handtuch war</b><p>Im letzten Moment wurde das Schlimmste verhindert. Ein zweites Mal wird das nicht gelingen.</p></div>`:''}${golden?`<div class="fuegung pfad"><b>Der Goldene Pfad</b><p>Alle Fügungen greifen ineinander. Die Menschheit hat den einen Weg gefunden, auf dem sie gedeihen kann.</p></div>`:''}${S.abd?`<div class="fuegung pfad"><b>Die Welt ist vollendet</b><p>Auf dem Schreibtisch des Herrschers liegt nur noch ein einziger Erlass.</p></div>`:''}${fired&&fired.length?`<div class="fuegung"><b>Glückliche Fügung</b>${fired.map(c=>`<p>${esc(c.t)}</p>`).join('')}</div>`:''}
  <p class="lage"><b>Lage der Welt:</b> ${esc(lage)}</p>${end}
  <button class="go" id="go">${S.over?'Weiter':S.abd?'Zum Schreibtisch':'Zu den Anzeigen'}</button>`;
  $('ov').classList.add('on');sfx.page();$('go').focus();
- $('go').onclick=()=>{$('ov').classList.remove('on');if(S.over&&S.over.k)gameOver();else if(S.over&&S.over.abd)dawn();else if(S.over)tpStart('end');else setView(S.abd?'erlasse':'anzeigen')};
+ $('go').onclick=()=>{$('ov').classList.remove('on');if(S.over&&S.over.k)gameOver();else if(S.over&&S.over.abd)dawn();else if(S.over)tpStart('end');else{setView(S.abd?'erlasse':'anzeigen');warnCrt()}};
 }
 
 /* ---------- Erde bedienen ---------- */
@@ -1088,7 +1102,7 @@ $('egg42').onclick=e=>{e.stopPropagation();if(S.over)return;S.c42=(S.c42||0)+1;c
  if(S.c42===42&&!S.sealed[EGGID]&&!S.abd){const i=S.hand.findIndex(id=>!S.sel.includes(id));if(i>=0)S.hand[i]=EGGID;renderDesk();sfx.page();crtSay('Die Frage<br>liegt jetzt<br>auf dem Tisch.',4500);return}
  sfx.tick();if(rb){const m=rb.dataset.m;rb.dataset.m='s';setTimeout(()=>{if(rb.dataset.m==='s')rb.dataset.m=m},2200)}
  crtSay('Die Antwort ist bekannt.<br>Nur die Frage<br>fehlt noch.',3500)};
-$('towelH').onclick=e=>{e.stopPropagation();if(S.over)return;if(S.towel){crtSay('Das Handtuch<br>ist griffbereit.',2500);return}S.towel=true;sfx.page();crtSay('Handtuch<br>griffbereit.<br>Keine Panik.',3500)};
+$('towelH').onclick=e=>{e.stopPropagation();if(S.over)return;if(S.towel){S.towelN=(S.towelN||0)+1;crtSay(S.towelN%2?'Das ist \'n Frood,<br>der weiss echt,<br>wo sein Handtuch ist.':'Handtuch<br>griffbereit.<br>Keine Panik.',3500);return}S.towel=true;S.towelN=0;sfx.page();crtSay('Handtuch<br>griffbereit.<br>Keine Panik.',3500)};
 function siren(){if(!soundOn)return;try{const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type='sawtooth';o.connect(g);g.connect(a.destination);const t=a.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.045,t+.2);for(let i=0;i<4;i++){o.frequency.setValueAtTime(440,t+i*.9);o.frequency.linearRampToValueAtTime(760,t+i*.9+.45);o.frequency.linearRampToValueAtTime(440,t+i*.9+.9)}g.gain.linearRampToValueAtTime(0,t+3.7);o.start(t);o.stop(t+3.8)}catch(e){}}
 function crackGauge(k){document.querySelectorAll(`#gaugesS [data-k="${k}"],#panels [data-k="${k}"]`).forEach(g=>{g.classList.add('broken');g.dataset.c='bad';g.querySelectorAll('.nd').forEach(n=>{n.style.transition='none';n.style.transform='rotate(-135deg)'});
  const sz=g.classList.contains('big')?'width:110px;height:110px':'width:100%;height:100%';
