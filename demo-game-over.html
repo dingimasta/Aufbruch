@@ -564,7 +564,18 @@ const DEKRETE=[
  {id:160,t:"Ein intelligentes Stromnetz verteilt den Strom",h:"Der Strom findet seinen Weg",req:{wiss:65},fx:[[0,{energie:6,wiss:2}]]},
  {id:161,t:"Solarkraftwerke im Weltall senden Energie zur Erde",h:"Die Sonne scheint jetzt auch nachts",req:{wiss:80},fx:[[0,{wiss:3,arbeit:2}],[3,{energie:14,klima:4}]]},
  {id:162,t:"Erbschaften über 100 Millionen werden zu 90 % besteuert",h:"Die Dynastien der Superreichen enden",fx:[[0,{gerecht:7,zufrieden:-1,arbeit:-1}],[1,{gerecht:3}]]},
- {id:163,t:"Alle dürfen lieben, wen sie wollen",h:"Liebe ist frei",fx:[[0,{freiheit:5,gerecht:2,zufrieden:-2}],[1,{zufrieden:4}]]}
+ {id:163,t:"Alle dürfen lieben, wen sie wollen",h:"Liebe ist frei",fx:[[0,{freiheit:5,gerecht:2,zufrieden:-2}],[1,{zufrieden:4}]]},
+ {id:164,t:"Afrikas Kleinbauern erhalten Saatgut, Dünger und Bewässerung",h:"Die Felder Afrikas tragen Frucht",fx:[[0,{hunger:4,arbeit:2,natur:-2}],[1,{hunger:4}]],afr:{hunger:8}},
+ {id:165,t:"In jedem afrikanischen Dorf wird ein Brunnen gebohrt",h:"Sauberes Wasser für jedes Dorf",fx:[[0,{wasser:5,energie:-1}],[1,{wasser:2,gesund:3}]],afr:{wasser:8,gesund:3}},
+ {id:166,t:"Malaria wird in Afrika mit Impfstoff und Moskitonetzen besiegt",h:"Das Fieber verschwindet",fx:[[0,{gesund:5,wiss:-2}],[1,{gesund:2,bevoelk:2}]],afr:{gesund:8}},
+ {id:167,t:"Jedes afrikanische Kind erhält einen Schulplatz und ein Tablet",h:"Afrika geht zur Schule",fx:[[0,{bildung:4,energie:-2}],[2,{bildung:4,arbeit:3}]],afr:{bildung:8}},
+ {id:168,t:"Solar-Inselnetze bringen Strom in jedes afrikanische Dorf",h:"Licht in jeder Hütte",fx:[[0,{energie:4,umwelt:-2}],[1,{energie:3,bildung:2}]],afr:{energie:8}},
+ {id:169,t:"Afrikas Slums erhalten Wasser, Strom und feste Häuser",h:"Aus Wellblech wird Stein",fx:[[0,{wohnen:5,natur:-2}],[1,{wohnen:2,gesund:2}]],afr:{wohnen:8,wasser:3}},
+ {id:170,t:"Afrika wird ein gemeinsamer Markt ohne Zölle",h:"Ein Kontinent, ein Markt",fx:[[0,{arbeit:4,gerecht:-2}],[1,{arbeit:2,frieden:3}]],afr:{hunger:3,wohnen:3}},
+ {id:171,t:"Afrikas Staatsschulden werden gestrichen",h:"Afrika ist schuldenfrei",fx:[[0,{gerecht:5,arbeit:-2}],[1,{zufrieden:3}]],afr:{gesund:3,bildung:3}},
+ {id:172,t:"Afrikas Rohstoffe werden im eigenen Land verarbeitet",h:"Die Wertschöpfung bleibt in Afrika",fx:[[0,{arbeit:3,umwelt:-2}],[1,{arbeit:2,gerecht:3}]],afr:{energie:3,wohnen:3}},
+ {id:173,t:"Eine grüne Mauer aus Bäumen stoppt die Wüste südlich der Sahara",h:"Die Sahara weicht zurück",fx:[[0,{natur:3,wasser:-2}],[2,{natur:4,klima:3,hunger:2}]],afr:{hunger:4}},
+ {id:174,t:"Wahlen in ganz Afrika werden unabhängig überwacht",h:"Afrika wählt frei",fx:[[0,{freiheit:4,frieden:-1}],[1,{freiheit:2,zufrieden:2}]],afr:{freiheit:8}}
 ];
 const SAY={
  hunger:['In vielen Regionen sind die Speisekammern wieder voll.','Auf den Märkten wird das Getreide knapp.'],
@@ -651,6 +662,11 @@ const COMBOS=[
  {a:6,b:18,fx:{natur:5},t:"Ersatzflächen verbinden die Schutzgebiete zu grünen Korridoren."},
  {a:15,b:107,fx:{natur:4,klima:3},t:"Laborfleisch ersetzt die Massentierhaltung vollständig."},
  {a:162,b:30,fx:{gerecht:4},t:"Milliardäre und ihre Erben zahlen endlich ihren Anteil."},
+ {a:165,b:168,fx:{wasser:3,energie:2},t:"Die Brunnenpumpen laufen mit Sonnenstrom."},
+ {a:167,b:168,fx:{bildung:3},t:"Die Schultablets laden am Solarnetz des Dorfes."},
+ {a:164,b:173,fx:{hunger:3,natur:2},t:"Im Schutz der grünen Mauer gedeihen die Felder."},
+ {a:170,b:172,fx:{arbeit:3,gerecht:2},t:"Afrika handelt mit seinen eigenen Produkten."},
+ {a:171,b:166,fx:{gesund:3},t:"Das Geld aus dem Schuldenerlass fliesst in die Kliniken."},
  {a:163,b:68,fx:{freiheit:3,zufrieden:2},t:"Wer frei sprechen darf, darf auch frei lieben."},
  {a:151,b:154,fx:{energie:5},t:"Die Batteriespeicher heben den Sonnenstrom für die Nacht auf."},
  {a:152,b:156,fx:{energie:5,klima:2},t:"Der Windstrom von der See wird zu grünem Wasserstoff."},
@@ -668,8 +684,9 @@ const COMBOS=[
 /* Der Goldene Pfad: diese Kombinationen (Index in COMBOS) zusammen heben alle Werte auf 100 */
 const PATH=[6,8,16,11,13];
 /* Besondere Erlasse: nicht im normalen Stapel */
-DEKRETE.push({id:164,special:true,t:'Die Frage nach dem Leben, dem Universum und dem ganzen Rest wird gestellt',h:'Endlich: die Frage zur Antwort',fx:[[0,{wiss:10,zufrieden:-5}]]},
- {id:165,special:true,t:'Der Herrscher dankt ab. Die Menschheit regiert sich selbst.',h:'Muad\'Dib legt die Krone nieder',fx:[]});
+const EGGID=175,ABDID=176;
+DEKRETE.push({id:EGGID,special:true,t:'Die Frage nach dem Leben, dem Universum und dem ganzen Rest wird gestellt',h:'Endlich: die Frage zur Antwort',fx:[[0,{wiss:10,zufrieden:-5}]]},
+ {id:ABDID,special:true,t:'Der Herrscher dankt ab. Die Menschheit regiert sich selbst.',h:'Muad\'Dib legt die Krone nieder',fx:[]});
 
 const $=i=>document.getElementById(i),$$=s=>document.querySelectorAll(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -750,6 +767,8 @@ const KRIEG={804:1,643:.45,729:1,887:.9,760:.8,104:.9,180:.9,706:.8,466:.7,854:.
 const FOREST={76:1,180:.9,360:.9,643:.7,124:.7,604:.8,170:.8,862:.7,68:.7,598:.8,266:.8,178:.7,120:.7};
 const LAYERS=[['erde','Ganze Erde','Die Welt, wie sie gerade aussieht.',null],['hunger','Hunger','Wo die Menschen satt werden.','hunger'],['krieg','Konflikte','Wo Frieden herrscht und wo Krieg.','frieden'],['klima','Klima','Wie stark das Klima die Regionen belastet.','klima'],['natur','Natur','Wie lebendig Wälder, Meere und Arten sind.','natur'],['wasser','Wasser','Wo es sauberes Trinkwasser gibt.','wasser'],['gesund','Gesundheit','Wie gut die Menschen versorgt sind.','gesund'],['bildung','Bildung','Wo Kinder und Erwachsene lernen können.','bildung'],['energie','Energie','Wo sauberer Strom verfügbar ist.','energie'],['freiheit','Freiheit','Wie frei die Menschen leben.','freiheit'],['wohnen','Wohnen','Wo alle ein Dach über dem Kopf haben.','wohnen']];
 const REG=c=>{if(!c)return 'oth';const [lo,la]=c;if(la<-50)return 'pol';if(la>15&&lo>-20&&lo<63&&(la<36||(la<40&&lo>26)))return 'mena';if(la<=15&&la>-36&&lo>-20&&lo<52)return 'afr';if(la>5&&la<36&&lo>=63&&lo<95)return 'sas';if(la>18&&la<56&&lo>=95&&lo<150)return 'eas';if(la>-11&&la<=18&&lo>=92&&lo<155)return 'sea';if(la>=36&&la<72&&lo>-25&&lo<=45)return 'eu';if(la>=45&&lo>45)return 'ru';if(la>=15&&lo<-50)return 'na';if(la<15&&lo<-30)return 'la';if(la<=-10&&lo>=110)return 'oce';return 'oth'};
+/* Afrika-Erlasse verkleinern Afrikas Rückstand auf der Karte, höchstens bis zum Weltwert */
+function afrBonus(k){const SD=(typeof S!=='undefined'&&S&&S.sealed)||{};let b=0;for(const d of DEKRETE)if(d.afr&&d.afr[k]&&SD[d.id]!=null)b+=d.afr[k];return Math.min(b,Math.max(0,-((ROFF[k]||{}).afr||0)))}
 const ROFF={hunger:{afr:-18,sas:-10,mena:-4,sea:-3,la:-3,eas:3,eu:8,na:8,oce:8,ru:5},wasser:{afr:-22,sas:-12,mena:-10,sea:-6,la:-4,eas:0,eu:20,na:18,oce:18,ru:8},gesund:{afr:-22,sas:-10,mena:-3,sea:-4,la:-2,eas:6,eu:20,na:16,oce:20,ru:2},bildung:{afr:-22,sas:-12,mena:-6,sea:-2,la:0,eas:8,eu:18,na:16,oce:18,ru:10},energie:{afr:-18,sas:-8,mena:5,sea:-2,la:4,eas:4,eu:12,na:14,oce:12,ru:10},freiheit:{afr:-10,sas:-8,mena:-20,sea:-8,la:8,eas:-18,eu:30,na:28,oce:30,ru:-20},wohnen:{afr:-20,sas:-12,mena:-4,sea:-6,la:-6,eas:4,eu:14,na:12,oce:14,ru:4},frieden:{eu:25,na:28,oce:30,la:20,eas:18,sea:15,sas:10,ru:5,mena:-2,afr:10,oth:18},natur:{eu:-10,eas:-8,sas:-10,mena:-15,afr:4,la:10,ru:10,na:2,oce:2}};
 const AMPEL=d3.interpolateRgbBasis(['#b3261e','#e2711d','#e9b522','#8fb63c','#2f8f3a']);
 const ampelT=(k,v)=>{const m=BY[k].min;return clamp((v-m)/(100-m),0,1)};
@@ -760,6 +779,7 @@ function fill(f,layer){const id=+f.id,V=S.vals,c=centroids.get(id);
  if(layer==='erde'){if(id===10||id===304)return '#eef0ec';return desert?mix('#a8885a','#7f8a4e',V.natur/140):mix('#6e6a40','#3e6a2e',V.natur/100*(FOREST[id]?1.3:.95))}
  const L=LAYERS.find(x=>x[0]===layer),k=L[3],rg=REG(c),jit=Number.isFinite(id)?((id*37)%9)-4:0;
  let v=V[k]+((ROFF[k]||{})[rg]||0)+jit;
+ if(rg==='afr')v+=afrBonus(k);
  if(k==='hunger')v-=(HUNGER[id]||0)*20;
  if(k==='frieden')v-=(KRIEG[id]||0)*42;
  if(k==='natur')v+=(FOREST[id]||0)*15;
@@ -939,7 +959,7 @@ $('seal').onclick=()=>{
  else if(Math.round(avg(S.vals))>=100){S.abd=true;S.abdYear=year}
  else if(S.round>=20)S.over={done:true,year};
  const fromYear=year-5;
- if(!S.over){if(S.round<20)S.round++;S.hand=S.abd?[165]:draw(S.vals);S.sel=[]}
+ if(!S.over){if(S.round<20)S.round++;S.hand=S.abd?[ABDID]:draw(S.vals);S.sel=[]}
  $('seal').disabled=true;setView('raum');
  const after=()=>{showNews(chosen,before,year,fired,golden,towelSaved);renderGauges();renderDesk();GS.render()};
  if(wasAbd)setTimeout(after,600);else timePasses(fromYear,after);
@@ -1065,7 +1085,7 @@ addEventListener('resize',fit);
 $('restart').onclick=()=>{clearMood();const n=S.name;S=fresh();S.name=n;renderAll();setView('raum');tpStart()};
 function crtSay(html,ms,cls){const m=$('crtMsg');m.className='abs crtmsg on'+(cls?' '+cls:'');m.innerHTML=html;clearTimeout(crtSay.t);if(ms)crtSay.t=setTimeout(()=>m.classList.remove('on'),ms)}
 $('egg42').onclick=e=>{e.stopPropagation();if(S.over)return;S.c42=(S.c42||0)+1;const rb=$('robot');
- if(S.c42===42&&!S.sealed[164]&&!S.abd){const i=S.hand.findIndex(id=>!S.sel.includes(id));if(i>=0)S.hand[i]=164;renderDesk();sfx.page();crtSay('Die Frage<br>liegt jetzt<br>auf dem Tisch.',4500);return}
+ if(S.c42===42&&!S.sealed[EGGID]&&!S.abd){const i=S.hand.findIndex(id=>!S.sel.includes(id));if(i>=0)S.hand[i]=EGGID;renderDesk();sfx.page();crtSay('Die Frage<br>liegt jetzt<br>auf dem Tisch.',4500);return}
  sfx.tick();if(rb){const m=rb.dataset.m;rb.dataset.m='s';setTimeout(()=>{if(rb.dataset.m==='s')rb.dataset.m=m},2200)}
  crtSay('Die Antwort ist bekannt.<br>Nur die Frage<br>fehlt noch.',3500)};
 $('towelH').onclick=e=>{e.stopPropagation();if(S.over)return;if(S.towel){crtSay('Das Handtuch<br>ist griffbereit.',2500);return}S.towel=true;sfx.page();crtSay('Handtuch<br>griffbereit.<br>Keine Panik.',3500)};
