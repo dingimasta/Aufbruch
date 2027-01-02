@@ -867,7 +867,7 @@ const WARN=5;
 function warnV(v){if(S.over)return false;const r=Math.round(S.vals[v.k]);return r>=v.min&&r-v.min<WARN}
 function warnList(){return VALS.filter(warnV)}
 function warnText(br){const W=warnList();return W.map(v=>`${lbl(v)} nur noch ${Math.round(S.vals[v.k])-v.min} über der Grenze`).join(br)}
-function warnCrt(){const W=warnList();if(W.length)crtSay(`<div><b>WARNUNG</b><small>${W.map(v=>esc(lbl(v))+': noch '+(Math.round(S.vals[v.k])-v.min)).join('<br>')}</small></div>`,9000,'warn')}
+function warnCrt(ms=9000){const W=warnList();if(W.length)crtSay(`<div><b>WARNUNG</b><small>${W.map(v=>esc(lbl(v))+': noch '+(Math.round(S.vals[v.k])-v.min)).join('<br>')}</small></div>`,ms,'warn')}
 function renderGauges(){
  let up=0,dn=0;
  for(const v of VALS){const x=S.vals[v.k],d=Math.round(x)-Math.round(v.s),ch=S.prev?Math.round(x)-Math.round(S.prev[v.k]):0,c=Math.round(x)>=100?'gold':ch>0?'good':ch<0?'bad':'';
@@ -1123,7 +1123,7 @@ function start0(d){S=d&&d.vals&&d.hand?d:fresh();S.hist=(S.hist&&S.round>1)?S.hi
  GL=makeGlobe('#globeL',{C:320,glass:304,R:289,tx:0,ty:0,rot:[-12,-22],frameW:0,clamps:0,id:'l'});
  GL.layer=()=>S.layer;
  buildGauges();bindGlobe();renderAll();setView(S.view);if(!S.introDone)tpStart()}
-function start(d){start0({});if(!S.demoSet){S.demoSet=true;S.vals.zufrieden=21;S.pending.push({due:S.round,v:{zufrieden:-10}});renderGauges()}}
+function start(d){start0({});if(!S.demoSet){S.demoSet=true;S.vals.zufrieden=23;S.pending.push({due:S.round,v:{zufrieden:-10}})}renderGauges();if(!S.over)warnCrt(0)}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
