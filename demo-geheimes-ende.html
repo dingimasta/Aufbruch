@@ -64,6 +64,10 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 .g{width:108px;height:108px;margin:-54px 0 0 -54px;text-align:center;cursor:pointer;pointer-events:auto}
 .g svg{width:108px;height:108px;display:block;margin:0;filter:drop-shadow(0 6px 6px #000a);transition:filter .4s}
 .g .t{display:none!important}
+.g[data-c=gold] svg,.big[data-c=gold] svg{filter:drop-shadow(0 0 11px #ffc83a) drop-shadow(0 0 4px #fff0b0) drop-shadow(0 6px 6px #000a)}
+.g[data-c=gold] .t,.big[data-c=gold] .t{background:linear-gradient(#6b4e12,#3a2806);border-color:#f0c14a;box-shadow:0 0 0 2px #f0c14a,0 0 14px #ffc83aaa}
+.g[data-c=gold] .tint,.big[data-c=gold] .tint{fill:#ffc21a;opacity:.6}
+.g[data-c=gold] .d,.big[data-c=gold] .d{color:#ffe08a}
 .g[data-c=good] svg{filter:drop-shadow(0 0 10px #4dff2e) drop-shadow(0 6px 6px #000a)}
 .g[data-c=bad] svg{filter:drop-shadow(0 0 10px #ff3a1a) drop-shadow(0 6px 6px #000a)}
 .g .t{display:inline-block;margin-top:-5px;background:linear-gradient(#2e2219,#18110c);border:1px solid #6b4e30;border-radius:4px;padding:1px 6px 2px;box-shadow:0 3px 5px #0009;line-height:1.1;white-space:nowrap;transition:background .4s,border-color .4s}
@@ -822,7 +826,7 @@ function buildGauges(){
 const fmt=d=>d>0?'+'+d:d<0?'−'+(-d):'±0';
 function renderGauges(){
  let up=0,dn=0;
- for(const v of VALS){const x=S.vals[v.k],d=Math.round(x)-Math.round(v.s),ch=S.prev?Math.round(x)-Math.round(S.prev[v.k]):0,c=ch>0?'good':ch<0?'bad':'';
+ for(const v of VALS){const x=S.vals[v.k],d=Math.round(x)-Math.round(v.s),ch=S.prev?Math.round(x)-Math.round(S.prev[v.k]):0,c=Math.round(x)>=100?'gold':ch>0?'good':ch<0?'bad':'';
   if(ch>0)up++;if(ch<0)dn++;
   $$(`[data-k="${v.k}"]`).forEach(el=>{
    el.querySelectorAll('.nd').forEach(n=>{n.style.transformOrigin='50px 50px';n.style.transition='transform .9s cubic-bezier(.3,1.6,.5,1)';n.style.transform=`rotate(${(-135+x*2.7).toFixed(1)}deg)`});
@@ -1056,7 +1060,7 @@ function clearMood(){try{GS.resetSun()}catch(e){};$('scene').classList.remove('a
 function gameOver(){const v=BY[S.over.k];setView('raum');$('scene').classList.add('alarm');sfx.bad();siren();crackGauge(v.k);
  const rb=$('robot');if(rb)rb.dataset.m='o';crtSay(`<div><b>GAME OVER</b><small>${esc(lbl(v))} unter ${v.min} %<br>Jahr ${S.over.year}</small></div>`,0);
  $('goBox').className='endplate';$('goTxt').innerHTML=`<b>${esc(v.end)}</b><br>Die Herrschaft von Muad'Dib endet im Jahr ${S.over.year}.`;$('goBox').hidden=false}
-function dawn(){setView('raum');$('scene').classList.add('dawn');try{GS.resetSun();GS.sunrise(7000)}catch(e){};document.querySelectorAll('[data-k]').forEach(g=>g.dataset.c='good');sfx.page();const rb=$('robot');if(rb){rb.dataset.m='h';rb.classList.add('wave')}
+function dawn(){setView('raum');$('scene').classList.add('dawn');try{GS.resetSun();GS.sunrise(7000)}catch(e){};document.querySelectorAll('[data-k]').forEach(g=>g.dataset.c='gold');sfx.page();const rb=$('robot');if(rb){rb.dataset.m='h';rb.classList.add('wave')}
  crtSay('<div><b>100%</b><small>Die Welt braucht<br>keinen Herrscher mehr.</small></div>',0,'gold');
  $('goBox').className='endplate gold';$('goTxt').innerHTML=`<b>Muad'Dib hat abgedankt.</b><br>Die Sonne geht über einer neuen Welt auf.`;$('goBox').hidden=false}
 $('goNext').onclick=()=>{$('goBox').hidden=true;tpStart('end')};
