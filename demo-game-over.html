@@ -65,6 +65,11 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 .g svg{width:108px;height:108px;display:block;margin:0;filter:drop-shadow(0 6px 6px #000a);transition:filter .4s}
 .g .t{display:none!important}
 .g[data-c=gold] svg,.big[data-c=gold] svg{filter:drop-shadow(0 0 11px #ffc83a) drop-shadow(0 0 4px #fff0b0) drop-shadow(0 6px 6px #000a)}
+@keyframes goldPulse{0%,100%{filter:drop-shadow(0 0 7px #ffc83a99) drop-shadow(0 0 2px #fff0b066) drop-shadow(0 6px 6px #000a)}50%{filter:drop-shadow(0 0 18px #ffc83a) drop-shadow(0 0 6px #fff0b0) drop-shadow(0 6px 6px #000a)}}
+@keyframes goldPulseT{0%,100%{box-shadow:0 0 0 2px #f0c14a,0 0 8px #ffc83a66}50%{box-shadow:0 0 0 2px #ffd970,0 0 20px #ffc83acc}}
+.g[data-c=gold] svg,.big[data-c=gold] svg{animation:goldPulse 1.8s ease-in-out infinite}
+.g[data-c=gold] .t,.big[data-c=gold] .t{animation:goldPulseT 1.8s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.g[data-c=gold] svg,.big[data-c=gold] svg,.g[data-c=gold] .t,.big[data-c=gold] .t{animation:none}}
 .g[data-c=gold] .t,.big[data-c=gold] .t{background:linear-gradient(#6b4e12,#3a2806);border-color:#f0c14a;box-shadow:0 0 0 2px #f0c14a,0 0 14px #ffc83aaa}
 .g[data-c=gold] .tint,.big[data-c=gold] .tint{fill:#ffc21a;opacity:.6}
 .g[data-c=gold] .d,.big[data-c=gold] .d{color:#ffe08a}
