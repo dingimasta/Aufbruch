@@ -365,6 +365,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 .cols article:last-child{border:0;padding:0}
 .cols h3{font:700 21px/1.15 "Alegreya",serif;margin:0 0 6px}
 .cols p{font:17px/1.45 "Alegreya",serif;margin:0 0 10px;hyphens:auto}
+.cols p.neben{font:italic 15px/1.35 "Alegreya",serif;color:#6a1a12;border-top:1px dotted #b9ab8d;padding-top:5px;margin-top:-2px}
 .fuegung{margin-top:6px;border:2px double #7a5a20;background:#f3e6b8;padding:8px 14px;font:16px/1.4 'Alegreya',serif}
 .fuegung b{font:400 22px 'IM Fell English SC',serif;display:block;margin-bottom:2px}
 .fuegung p{margin:2px 0}
@@ -984,7 +985,11 @@ function article(d){
  let txt=`Per Erlass von ${S.name||'Muad\u2019Dib'} gilt ab sofort: „${d.t}“. `;
  if(pos[0])txt+=(soon?'Erste Beobachter erwarten: ':'')+SAY[pos[0][0]][0]+' ';
  if(neg[0])txt+='Doch es gibt auch Kritik: '+SAY[neg[0][0]][1];
- return `<article><h3>${esc(d.h)}</h3><p>${esc(txt)}</p></article>`}
+ /* Alle Nebenwirkungen: jeder Wert, der in irgendeiner Phase sinkt */
+ const side=[];for(const [a,v] of d.fx)for(const [k,x] of Object.entries(v))if(x<0&&!side.some(z=>z.k===k))side.push({k,a});
+ const sideTxt=side.map(({k,a})=>{const v=BY[k];let n=lbl(v);if(own[k]>=0)n+=' (vorübergehend)';else if(a>0)n+=' (später)';return n});
+ const nb=`<p class="neben"><b>Nebenwirkung${sideTxt.length===1?'':'en'}:</b> ${sideTxt.length?esc(sideTxt.join(', ')):'keine'}</p>`;
+ return `<article><h3>${esc(d.h)}</h3><p>${esc(txt)}</p>${nb}</article>`}
 function showNews(chosen,before,year,fired,golden,towelSaved){
  const ch=VALS.map(v=>[v,S.vals[v.k]-before[v.k]]).filter(x=>x[1]);ch.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
  const lage=ch.slice(0,3).map(([v,d])=>SAY[v.k][d>0?0:1]).join(' ')||(S.over&&S.over.abd?'Hunger, Krieg und Not sind Geschichte. Zum ersten Mal regiert sich die Menschheit selbst.':'Noch zeigen die Erlasse keine spürbare Wirkung.');
