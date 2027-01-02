@@ -991,7 +991,6 @@ const TAFELN=[
 const IN={i:-1,n:0,len:0,timer:null,started:false};
 const segLen=t=>t.reduce((a,x)=>a+(x.length===1?x[0].length:x[1].length),0);
 function clack(){const a=ac();if(!a)return;const n=Math.floor(a.sampleRate*.018),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='bandpass';f.frequency.value=1800+Math.random()*900;g.gain.value=.09;s.buffer=b;s.connect(f).connect(g).connect(a.destination);s.start()}
-function ding(){tone(1760,.5,'sine',.05);tone(2637,.4,'sine',.025)}
 let TF=TAFELN,TMODE='intro';
 const TITLES=[[100,'Kwisatz Haderach','Der Eine, der alle Wege zugleich sieht. Die Welt ist vollkommen.'],[85,'Retter der Menschheit','Du hast die Menschheit vor sich selbst gerettet.'],[70,'Weiser Herrscher','Deine Erlasse haben die Welt spürbar geheilt.'],[55,'Hoffnungsträger','Die Welt ist besser als zuvor, doch der Weg ist noch weit.'],[40,'Verwalter des Niedergangs','Du hast den Untergang verwaltet, nicht verhindert.'],[0,'Totengräber der Menschheit','Unter deiner Herrschaft ist die Welt zerfallen.']];
 const INFO=[['cr1','AUFBRUCH'],['cr2','Hundert Jahre für die Menschheit'],['cr3','Ein Spiel von Chrigu'],['sm2','Dank an Hädä (kann Github) & ...'],['cr4','© 2026 ZAG, will alle Rechte behalten.']];let SAVE=null;
@@ -1020,7 +1019,7 @@ function tpRender(){
 }
 function tpShow(i){IN.i=i;IN.n=0;IN.len=segLen(TF[i].filter(x=>x[0]!=='\n'||x.length>1));
  $('tpNr').textContent=`${i+1}/${TF.length}`;$('tpDots').innerHTML=TF.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('');
- clearInterval(IN.timer);IN.timer=setInterval(()=>{IN.n++;if(IN.n%2)clack();tpRender();if(IN.n>=IN.len){clearInterval(IN.timer);ding()}},42);tpRender()}
+ clearInterval(IN.timer);IN.timer=setInterval(()=>{IN.n++;if(IN.n%2)clack();tpRender();if(IN.n>=IN.len){clearInterval(IN.timer)}},42);tpRender()}
 function tpClick(){
  if(!IN.started){IN.started=true;tpShow(0);return}
  if(IN.n<IN.len){IN.n=IN.len;clearInterval(IN.timer);tpRender();return}
