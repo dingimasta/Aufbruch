@@ -149,7 +149,12 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 <style>
 .egg{background:transparent;border:0;padding:0;cursor:default;pointer-events:auto;border-radius:12px}
 .crtmsg{border-radius:10px;background:radial-gradient(ellipse at 50% 45%,#1d3a2a,#0b1711 80%);display:none;place-items:center;text-align:center;padding:10px;box-sizing:border-box;font:21px/1.15 'VT323',monospace;color:#7dff9a;text-shadow:0 0 8px #3f6;pointer-events:none;z-index:4}
-.crtmsg.on{display:grid}.crtmsg b{display:block;font-size:46px;line-height:1;color:#ff4a2a;text-shadow:0 0 14px #ff2a0a;animation:goblink 1s steps(2) infinite}.crtmsg small{font-size:18px;color:#ffb0a0}
+.crtmsg.on{display:grid;animation:crtPulse 2.4s ease-in-out infinite}
+@keyframes crtPulse{0%,100%{box-shadow:inset 0 0 14px #1f6a3a55,0 0 0 #3f6a0000}50%{box-shadow:inset 0 0 34px #3fd06a88,0 0 16px #3fd06a66}}
+#robot{pointer-events:visiblePainted;cursor:pointer}
+#robot.talk .head{animation:rtalk .28s ease-in-out 5 alternate}
+@keyframes rtalk{from{translate:0 0}to{translate:0 -3px}}
+@media (prefers-reduced-motion:reduce){.crtmsg.on,#robot.talk .head{animation:none}}.crtmsg b{display:block;font-size:46px;line-height:1;color:#ff4a2a;text-shadow:0 0 14px #ff2a0a;animation:goblink 1s steps(2) infinite}.crtmsg small{font-size:18px;color:#ffb0a0}
 .crtmsg.gold b{color:#ffe08a;text-shadow:0 0 14px #ffc040;animation:none}.crtmsg.gold small{color:#ffe8b0}
 @keyframes goblink{50%{opacity:.35}}
 #sunrise{border-radius:50%;pointer-events:none;opacity:0;transition:opacity 3s;background:radial-gradient(circle at 50% 108%,#fff6c8 0,#ffd46a 18%,#ff9a3a55 40%,#0000 62%);mix-blend-mode:screen}
@@ -1109,6 +1114,26 @@ $('egg42').onclick=e=>{e.stopPropagation();if(S.over)return;S.c42=(S.c42||0)+1;c
  sfx.tick();if(rb){const m=rb.dataset.m;rb.dataset.m='s';setTimeout(()=>{if(rb.dataset.m==='s')rb.dataset.m=m},2200)}
  crtSay('Die Antwort ist bekannt.<br>Nur die Frage<br>fehlt noch.',3500)};
 $('towelH').onclick=e=>{e.stopPropagation();if(S.over)return;if(S.towel){S.towelN=(S.towelN||0)+1;crtSay(S.towelN%2?'Das ist \'n Frood,<br>der weiss echt,<br>wo sein Handtuch ist.':'Handtuch<br>griffbereit.<br>Keine Panik.',3500);return}S.towel=true;S.towelN=0;sfx.page();crtSay('Handtuch<br>griffbereit.<br>Keine Panik.',3500)};
+/* Roboter spricht: Sprüche je nach Stimmung, zufällig, aber zuerst alle einmal */
+const RSAY={
+ n:[['Ein Gehirn so gross<br>wie ein Planet,<br>und ich zähle Stempel.','s'],['Hundert Jahre.<br>Ich habe nachgerechnet.<br>Es sind sehr viele Tage.','s'],['Sie wünschen?<br>Nein, sagen Sie nichts.<br>Es wird mich deprimieren.','s'],['Ich könnte<br>die Welt retten.<br>Aber niemand fragt mich.','s']],
+ h:[['Es geht aufwärts.<br>Das wird nicht<br>lange dauern.','h'],['Gute Zahlen.<br>Ich versuche, mich<br>zu freuen. Es tut weh.','h'],['Die Menschheit macht<br>Fortschritte. Ich bin<br>beinahe beeindruckt.','h']],
+ s:[['Ich habe es<br>kommen sehen. Ich sehe<br>es immer kommen.','s'],['Die Anzeigen blinken.<br>Ich hätte es gesagt,<br>aber Sie fragten nicht.','s'],['Wenn es schiefgeht,<br>bin ich nicht überrascht.<br>Ich bin nie überrascht.','s']]};
+const RSP42=['42. Irgendwie<br>kommt mir das<br>bekannt vor.','h'],RSPTW=['Sie haben ein Handtuch.<br>Immerhin einer hier<br>ist vorbereitet.','h'],RSP10=['Hören Sie auf,<br>mich anzustupsen.<br>Ich habe Gefühle. Leider.','s'];
+const RSEEN={};let rClicks=0,rBase=null;
+function robotVoice(){const a=ac();if(!a)return;const t=a.currentTime;[520,660,440,590,380].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*.07);g.gain.exponentialRampToValueAtTime(.018,t+i*.07+.01);g.gain.exponentialRampToValueAtTime(.0001,t+i*.07+.06);o.connect(g).connect(a.destination);o.start(t+i*.07);o.stop(t+i*.07+.07)})}
+function robotTalk(e){if(e)e.stopPropagation();if(S.over)return;const rb=$('robot');if(!rb)return;
+ rClicks++;if(rBase===null)rBase=rb.dataset.m;
+ const g=rBase==='h'?'h':rBase==='s'?'s':'n';let line;
+ if(rClicks===10)line=RSP10;else{
+  const pool=RSAY[g].slice();if(Math.round(avg(S.vals))===42)pool.push(RSP42);if(S.towel)pool.push(RSPTW);
+  const seen=RSEEN[g]=RSEEN[g]||new Set();let open=pool.filter(x=>!seen.has(x[0]));if(!open.length){seen.clear();open=pool.filter(x=>x[0]!==robotTalk.last);if(!open.length)open=pool}
+  line=open[Math.floor(Math.random()*open.length)];seen.add(line[0])}
+ robotTalk.last=line[0];
+ crtSay(line[0],4200);robotVoice();
+ rb.dataset.m=line[1];rb.classList.remove('talk');void rb.getBBox();rb.classList.add('talk');
+ clearTimeout(robotTalk.t);robotTalk.t=setTimeout(()=>{rb.classList.remove('talk');if(!S.over)rb.dataset.m=rBase;rBase=null},4200)}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#robot'))robotTalk(e)});
 function siren(){if(!soundOn)return;try{const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type='sawtooth';o.connect(g);g.connect(a.destination);const t=a.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.045,t+.2);for(let i=0;i<4;i++){o.frequency.setValueAtTime(440,t+i*.9);o.frequency.linearRampToValueAtTime(760,t+i*.9+.45);o.frequency.linearRampToValueAtTime(440,t+i*.9+.9)}g.gain.linearRampToValueAtTime(0,t+3.7);o.start(t);o.stop(t+3.8)}catch(e){}}
 function crackGauge(k){document.querySelectorAll(`#gaugesS [data-k="${k}"],#panels [data-k="${k}"]`).forEach(g=>{g.classList.add('broken');g.dataset.c='bad';g.querySelectorAll('.nd').forEach(n=>{n.style.transition='none';n.style.transform='rotate(-135deg)'});
  const sz=g.classList.contains('big')?'width:110px;height:110px':'width:100%;height:100%';
