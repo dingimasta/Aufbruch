@@ -73,6 +73,12 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 .g[data-c=gold] .t,.big[data-c=gold] .t{background:linear-gradient(#6b4e12,#3a2806);border-color:#f0c14a;box-shadow:0 0 0 2px #f0c14a,0 0 14px #ffc83aaa}
 .g[data-c=gold] .tint,.big[data-c=gold] .tint{fill:#ffc21a;opacity:.6}
 .g[data-c=gold] .d,.big[data-c=gold] .d{color:#ffe08a}
+@keyframes brokenPulse{0%,100%{filter:drop-shadow(0 0 6px #ff3a1a88) drop-shadow(0 6px 6px #000a)}50%{filter:drop-shadow(0 0 26px #ff2a0a) drop-shadow(0 0 10px #ff7a5a) drop-shadow(0 6px 6px #000a)}}
+@keyframes brokenPulseT{0%,100%{box-shadow:0 0 0 2px var(--bad),0 0 6px #ff5a3666}50%{box-shadow:0 0 0 3px #ff6a4a,0 0 26px #ff3a1add}}
+.g.broken svg:not(.crack),.big.broken svg:not(.crack){animation:brokenPulse .8s ease-in-out infinite}
+.g.broken .t,.big.broken .t{animation:brokenPulseT .8s ease-in-out infinite}
+.scene.alarm [data-c=gold] svg,.scene.alarm [data-c=gold] .t{animation:none}
+@media (prefers-reduced-motion:reduce){.g.broken svg,.big.broken svg,.g.broken .t,.big.broken .t{animation:none}}
 .g[data-c=good] svg{filter:drop-shadow(0 0 10px #4dff2e) drop-shadow(0 6px 6px #000a)}
 .g[data-c=bad] svg{filter:drop-shadow(0 0 10px #ff3a1a) drop-shadow(0 6px 6px #000a)}
 .g .t{display:inline-block;margin-top:-5px;background:linear-gradient(#2e2219,#18110c);border:1px solid #6b4e30;border-radius:4px;padding:1px 6px 2px;box-shadow:0 3px 5px #0009;line-height:1.1;white-space:nowrap;transition:background .4s,border-color .4s}
@@ -848,6 +854,7 @@ function renderGauges(){
  $$('.score').forEach(e=>e.textContent=Math.round(sc)+'%');$$('.scoreD').forEach(e=>e.textContent=fmt(sd));
  $$('.yr').forEach(e=>e.textContent=`JAHR ${2022+S.round*5} · RUNDE ${S.round}/20`);
  radarColor();
+ if(S.over&&S.over.k&&$('scene').classList.contains('alarm'))crackGauge(S.over.k);
  $('sum').textContent=S.prev?`LETZTE RUNDE: ${up} BESSER, ${dn} SCHLECHTER`:'NOCH KEINE RUNDE GESPIELT';
  $('anzSub').textContent=S.prev?'Grün: verbessert in der letzten Runde. Rot: verschlechtert. Esc führt zurück in den Raum.':'Alle 18 Werte mit Veränderung seit Spielbeginn. Esc führt zurück in den Raum.';
  const hs=S.hist,mx=Math.max(...hs,startAvg+5),mn=Math.min(...hs,startAvg-5),Y=v=>(38-(v-mn)/(mx-mn)*34).toFixed(1);
@@ -1063,9 +1070,10 @@ $('egg42').onclick=e=>{e.stopPropagation();if(S.over)return;S.c42=(S.c42||0)+1;c
  crtSay('Die Antwort ist bekannt.<br>Nur die Frage<br>fehlt noch.',3500)};
 $('towelH').onclick=e=>{e.stopPropagation();if(S.over)return;if(S.towel){crtSay('Das Handtuch<br>ist griffbereit.',2500);return}S.towel=true;sfx.page();crtSay('Handtuch<br>griffbereit.<br>Keine Panik.',3500)};
 function siren(){if(!soundOn)return;try{const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type='sawtooth';o.connect(g);g.connect(a.destination);const t=a.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.045,t+.2);for(let i=0;i<4;i++){o.frequency.setValueAtTime(440,t+i*.9);o.frequency.linearRampToValueAtTime(760,t+i*.9+.45);o.frequency.linearRampToValueAtTime(440,t+i*.9+.9)}g.gain.linearRampToValueAtTime(0,t+3.7);o.start(t);o.stop(t+3.8)}catch(e){}}
-function crackGauge(k){const g=document.querySelector(`#gaugesS [data-k="${k}"]`);if(!g)return;g.querySelectorAll('.nd').forEach(n=>n.style.transform='rotate(-135deg)');
- if(!g.querySelector('.crack')){g.insertAdjacentHTML('beforeend','<svg class="crack" viewBox="0 0 100 100" style="left:0;top:0;width:100%;height:100%"><path d="M58 18 L50 40 L62 52 L44 66 L52 84 M50 40 L30 34 M62 52 L80 58 M44 66 L26 72" fill="none" stroke="#fff" stroke-width="1.6" opacity=".9"/><path d="M58 18 L50 40 L62 52 L44 66 L52 84" fill="none" stroke="#000" stroke-width=".7" opacity=".6" transform="translate(1 1)"/></svg>')}}
-function clearMood(){try{GS.resetSun()}catch(e){};$('scene').classList.remove('alarm','dawn');$('goBox').hidden=true;$('crtMsg').classList.remove('on');document.querySelectorAll('.crack').forEach(c=>c.remove());const rb=$('robot');if(rb)rb.classList.remove('wave')}
+function crackGauge(k){document.querySelectorAll(`#gaugesS [data-k="${k}"],#panels [data-k="${k}"]`).forEach(g=>{g.classList.add('broken');g.dataset.c='bad';g.querySelectorAll('.nd').forEach(n=>{n.style.transition='none';n.style.transform='rotate(-135deg)'});
+ const sz=g.classList.contains('big')?'width:110px;height:110px':'width:100%;height:100%';
+ if(!g.querySelector('.crack')){g.insertAdjacentHTML('beforeend',`<svg class="crack" viewBox="0 0 100 100" style="left:0;top:0;${sz}"><path d="M58 18 L50 40 L62 52 L44 66 L52 84 M50 40 L30 34 M62 52 L80 58 M44 66 L26 72" fill="none" stroke="#fff" stroke-width="1.6" opacity=".9"/><path d="M58 18 L50 40 L62 52 L44 66 L52 84" fill="none" stroke="#000" stroke-width=".7" opacity=".6" transform="translate(1 1)"/></svg>`)}})}
+function clearMood(){try{GS.resetSun()}catch(e){};$('scene').classList.remove('alarm','dawn');$('goBox').hidden=true;$('crtMsg').classList.remove('on');document.querySelectorAll('.crack').forEach(c=>c.remove());document.querySelectorAll('.broken').forEach(g=>g.classList.remove('broken'));const rb=$('robot');if(rb)rb.classList.remove('wave')}
 function gameOver(){const v=BY[S.over.k];setView('raum');$('scene').classList.add('alarm');sfx.bad();siren();crackGauge(v.k);
  const rb=$('robot');if(rb)rb.dataset.m='o';crtSay(`<div><b>GAME OVER</b><small>${esc(lbl(v))} unter ${v.min} %<br>Jahr ${S.over.year}</small></div>`,0);
  $('goBox').className='endplate';$('goTxt').innerHTML=`<b>${esc(v.end)}</b><br>Die Herrschaft von Muad'Dib endet im Jahr ${S.over.year}.`;$('goBox').hidden=false}
